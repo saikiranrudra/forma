@@ -26,30 +26,105 @@ Office and markup tools are usually silent, so those runs use a labeled spinner 
 
 If stdout is not a terminal, or you pass `--json`, the same run prints one JSON object and no color. `NO_COLOR` is honored.
 
-## Install
+## Getting started
 
-From a clone of this repository:
+You need Rust, a clone of this repository, and at least one of the converters you want to use. `forma` itself is one binary. FFmpeg, ImageMagick, Pandoc, and LibreOffice are installed separately.
+
+### 1. Install Rust
+
+On macOS with Homebrew:
+
+```sh
+brew install rust
+```
+
+On macOS, Linux, or Windows, [rustup](https://rustup.rs) is the other install path:
+
+```sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Open a new terminal afterward so `cargo` is on your `PATH`.
+
+### 2. Clone the repository
+
+This repository is private, so GitHub has to recognize your account.
+
+```sh
+git clone https://github.com/saikiranrudra/forma.git
+cd forma
+```
+
+### 3. Install the `forma` command
 
 ```sh
 cargo install --path .
 ```
 
-People with access to the repository can also install the current `main` branch:
+That builds the release binary and puts `forma` in `~/.cargo/bin`. If the shell cannot find it:
+
+```sh
+export PATH="$HOME/.cargo/bin:$PATH"
+```
+
+Check the install:
+
+```sh
+forma --version
+forma doctor
+```
+
+`forma doctor` lists each backend, the version it found, and the install command for anything missing. On Linux that command is `apt`. On Windows it is `winget`.
+
+You can skip the clone and install `main` directly if you already have access:
 
 ```sh
 cargo install --git https://github.com/saikiranrudra/forma
 ```
 
-Release builds can later publish shell, PowerShell, and npm installers. That wiring is in [`dist-workspace.toml`](dist-workspace.toml) and uses [cargo-dist](https://github.com/axodotdev/cargo-dist). The Homebrew formula stays commented until a `homebrew-tap` repository exists.
+### 4. Install a converter
 
-Then install whichever backends you actually use:
+Install only the tools you need. On macOS:
 
 ```sh
-brew install ffmpeg imagemagick pandoc
+brew install pandoc          # Markdown, HTML, and other text
+brew install imagemagick     # PNG, JPG, WebP, and other images
+brew install ffmpeg          # video and audio
 brew install --cask libreoffice
 ```
 
-`forma doctor` prints the matching command for Linux (`apt`) and Windows (`winget`) too. PDF from Markdown also needs one of `typst`, `weasyprint`, `xelatex`, or `pdflatex`.
+PDF from Markdown also needs one of `typst`, `weasyprint`, `xelatex`, or `pdflatex`. `forma doctor` names the right package for your system.
+
+### 5. Convert a file
+
+Make a small Markdown note and turn it into HTML:
+
+```sh
+printf '# Hello\n\nThis is forma.\n' > notes.md
+forma notes.md notes.html
+```
+
+The same shape works for any pair `forma` knows:
+
+```sh
+forma input.mkv output.mp4
+forma photo.png photo.webp
+forma notes.md --to docx
+forma report.docx report.pdf
+```
+
+`--to` writes the new file next to the source, with the same name and the new extension. A second path is the output file when you want a different name or folder.
+
+Before a slow conversion, print the command without running it:
+
+```sh
+forma input.mkv output.mp4 --dry-run
+forma which mkv mp4
+```
+
+`forma formats` lists every conversion the tools on this machine can actually run.
+
+Release builds can later publish shell, PowerShell, and npm installers. That wiring is in [`dist-workspace.toml`](dist-workspace.toml) and uses [cargo-dist](https://github.com/axodotdev/cargo-dist). The Homebrew formula stays commented until a `homebrew-tap` repository exists.
 
 ## Commands
 
