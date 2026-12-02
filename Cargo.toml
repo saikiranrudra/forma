@@ -1,0 +1,16 @@
+[package]
+name = "forma"
+version = "0.1.0"
+edition = "2021"
+description = "Convert a file by naming the result. forma picks FFmpeg, ImageMagick, Pandoc, or LibreOffice."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["cli", "convert", "ffmpeg", "pandoc"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+anstyle = "1"
+clap = { version = "4", features = ["derive", "wrap_help"] }
+indicatif = "0.17"
+inquire = "0.7"
+thiserror = "2"

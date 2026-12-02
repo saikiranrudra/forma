@@ -1,0 +1,20 @@
+[workspace]
+members = ["cargo:."]
+
+# Installers produced by https://github.com/axodotdev/cargo-dist
+# Generate the release workflow with `dist generate` once this repo is on GitHub.
+[dist]
+cargo-dist-version = "0.34.0"
+ci = "github"
+installers = ["shell", "powershell", "npm"]
+targets = [
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+]
+
+# Homebrew publishes into a tap you own. Create OWNER/homebrew-tap, then:
+#   installers = ["shell", "powershell", "npm", "homebrew"]
+#   tap = "OWNER/homebrew-tap"
+#   publish-jobs = ["homebrew"]
