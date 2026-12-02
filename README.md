@@ -16,13 +16,13 @@ FFmpeg, ImageMagick, Pandoc, and LibreOffice stay behind that command. Adding an
 
 While a video conversion is running, `forma` prints a header and a progress bar. When the process exits, the bar clears and a receipt stays on screen. Sizes below are an example of that receipt, not a measured encode.
 
-![A conversion in progress, then the receipt that replaces the bar](docs/receipt.svg)
+![A conversion in progress, then the receipt that replaces the bar](docs/receipt.png)
 
 Office and markup tools are usually silent, so those runs use a labeled spinner (`starting LibreOffice`, then `writing`) instead of a percentage.
 
 `forma which` shows which backend would run, why it won, and the command it would execute.
 
-![forma which mkv mp4, showing FFmpeg at rank 100 and the ffmpeg command](docs/which.svg)
+![forma which mkv mp4, showing FFmpeg at rank 100 and the ffmpeg command](docs/which.png)
 
 If stdout is not a terminal, or you pass `--json`, the same run prints one JSON object and no color. `NO_COLOR` is honored.
 
