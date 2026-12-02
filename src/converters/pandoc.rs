@@ -2,7 +2,8 @@ use crate::core::error::Error;
 use crate::core::format::ext_of;
 use crate::core::job::Job;
 use crate::engine::{
-    find_program, Arg, Converter, InstallHint, Plan, ProgressMode, RouteSpec, ToolSpec,
+    find_program, pdf_engine_hint, Arg, Converter, InstallHint, Plan, ProgressMode, RouteSpec,
+    ToolSpec, PDF_ENGINES,
 };
 
 const MARKUP: &[&str] = &["md", "markdown", "html", "htm", "rst", "tex", "org", "typ"];
@@ -11,8 +12,6 @@ const FROM_MARKUP: &[&str] = &[
 ];
 const OFFICE_IN: &[&str] = &["docx", "odt", "rtf", "epub"];
 const TO_TEXT: &[&str] = &["md", "markdown", "html", "htm", "rst", "txt", "docx"];
-
-const ENGINES: &[&str] = &["typst", "weasyprint", "xelatex", "pdflatex"];
 
 const INSTALL: &[InstallHint] = &[
     InstallHint {
@@ -81,7 +80,10 @@ impl Converter for Pandoc {
             return Vec::new();
         }
         if self.unavailable_targets().contains(&"pdf") {
-            vec![format!("pdf engine is not installed. {}", pdf_hint())]
+            vec![format!(
+                "pdf engine is not installed. {}",
+                pdf_engine_hint()
+            )]
         } else {
             Vec::new()
         }
@@ -98,7 +100,7 @@ impl Pandoc {
         if ext_of(&job.output).as_deref() == Some("pdf") {
             let engine = find_program_engine(&has).ok_or_else(|| Error::MissingBackend {
                 tool: "a PDF engine".into(),
-                hint: pdf_hint(),
+                hint: pdf_engine_hint(),
             })?;
             args.push(Arg::Lit("--pdf-engine".into()));
             args.push(Arg::Lit(engine.into()));
@@ -112,17 +114,7 @@ impl Pandoc {
 }
 
 fn find_program_engine(has: impl Fn(&str) -> bool) -> Option<&'static str> {
-    ENGINES.iter().copied().find(|engine| has(engine))
-}
-
-fn pdf_hint() -> String {
-    match std::env::consts::OS {
-        "macos" => "brew install typst",
-        "linux" => "sudo apt install texlive-xetex  # or install typst",
-        "windows" => "winget install Typst.Typst",
-        _ => "Install typst, weasyprint, or a LaTeX distribution",
-    }
-    .into()
+    PDF_ENGINES.iter().copied().find(|engine| has(engine))
 }
 
 #[cfg(test)]

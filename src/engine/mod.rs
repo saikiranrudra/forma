@@ -126,6 +126,22 @@ pub fn ready(found: &[FoundBin]) -> bool {
     !found.is_empty() && found.iter().all(|bin| bin.path.is_some())
 }
 
+pub const PDF_ENGINES: &[&str] = &["typst", "weasyprint", "xelatex", "pdflatex"];
+
+pub fn pdf_engine_hint() -> String {
+    match std::env::consts::OS {
+        "macos" => "brew install typst",
+        "linux" => "sudo apt install texlive-xetex  # or install typst",
+        "windows" => "winget install Typst.Typst",
+        _ => "Install typst, weasyprint, or a LaTeX distribution",
+    }
+    .into()
+}
+
+pub fn pdf_engine_ready() -> bool {
+    PDF_ENGINES.iter().any(|name| find_program(name).is_some())
+}
+
 pub fn install_hint(hints: &[InstallHint]) -> String {
     let key = std::env::consts::OS;
     if let Some(hint) = hints.iter().find(|hint| hint.os == key) {

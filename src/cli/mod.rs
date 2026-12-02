@@ -19,6 +19,7 @@ use self::prompt::{ask_format, ask_input, confirm_overwrite, is_tty, Prompt};
 use self::render::{command_line, header, print_reports, quiet_line, receipt, Report, Theme};
 
 mod args;
+pub mod install;
 pub mod prompt;
 pub mod render;
 
@@ -36,6 +37,16 @@ pub fn execute() -> Result<(), Error> {
             Ok(())
         }
         Some(args::Command::Which { from, to }) => which(&theme, from, to, json),
+        Some(args::Command::Install(opts)) => install::run(
+            install::InstallOptions {
+                install_all: opts.all,
+                dry_run: opts.dry_run,
+                yes: opts.yes,
+                with_pdf: opts.with_pdf,
+            },
+            json,
+            &theme,
+        ),
         None => convert(&cli, &theme),
     }
 }
@@ -272,9 +283,13 @@ fn doctor(theme: &Theme, json: bool) {
         .bold()
         .fg_color(Some(anstyle::AnsiColor::Cyan.into()));
     println!("{}\n", theme.paint(accent, "forma doctor"));
+    let mut any_ready = false;
     for converter in converters {
         let spec = converter.spec();
         let bins = locate(spec);
+        if ready(&bins) {
+            any_ready = true;
+        }
         let mut hinted = false;
         for bin in bins {
             let label = if Some(bin.name) == spec.bins.first().copied() {
@@ -299,6 +314,9 @@ fn doctor(theme: &Theme, json: bool) {
         for note in converter.doctor_notes() {
             println!("  {note}");
         }
+    }
+    if !any_ready {
+        println!("\n  Run forma install to install backends.");
     }
 }
 

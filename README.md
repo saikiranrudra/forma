@@ -28,7 +28,7 @@ If stdout is not a terminal, or you pass `--json`, the same run prints one JSON 
 
 ## Getting started
 
-You need Rust, a clone of this repository, and at least one of the converters you want to use. `forma` itself is one binary. FFmpeg, ImageMagick, Pandoc, and LibreOffice are installed separately.
+You need Rust and a clone of this repository (or a Git install). `cargo install` only places the `forma` binary in `~/.cargo/bin`; FFmpeg, ImageMagick, Pandoc, and LibreOffice still come from your system package manager. Run `forma install` after install to pull in missing backends.
 
 ### 1. Install Rust
 
@@ -67,14 +67,11 @@ That builds the release binary and puts `forma` in `~/.cargo/bin`. If the shell 
 export PATH="$HOME/.cargo/bin:$PATH"
 ```
 
-Check the install:
+Check the CLI:
 
 ```sh
 forma --version
-forma doctor
 ```
-
-`forma doctor` lists each backend, the version it found, and the install command for anything missing. On Linux that command is `apt`. On Windows it is `winget`.
 
 You can skip the clone and install `main` directly if you already have access:
 
@@ -82,9 +79,26 @@ You can skip the clone and install `main` directly if you already have access:
 cargo install --git https://github.com/saikiranrudra/forma
 ```
 
-### 4. Install a converter
+### 4. Install converters
 
-Install only the tools you need. On macOS:
+Install whatever backends are missing on this machine (brew on macOS, apt on Linux, winget on Windows):
+
+```sh
+forma install
+```
+
+That runs the same commands `forma doctor` would suggest. Use `forma install --dry-run` to print them without running, `-y` to skip confirmation, and `--with-pdf` to also install a Pandoc PDF engine when Markdown→PDF is on your list.
+
+Check the result:
+
+```sh
+forma doctor
+forma formats
+```
+
+#### Install à la carte
+
+Install only the tools you need instead of `forma install`. On macOS:
 
 ```sh
 brew install pandoc          # Markdown, HTML, and other text
@@ -93,7 +107,7 @@ brew install ffmpeg          # video and audio
 brew install --cask libreoffice
 ```
 
-PDF from Markdown also needs one of `typst`, `weasyprint`, `xelatex`, or `pdflatex`. `forma doctor` names the right package for your system.
+PDF from Markdown also needs one of `typst`, `weasyprint`, `xelatex`, or `pdflatex`. `forma doctor` names the right package for your system, or pass `forma install --with-pdf`.
 
 ### 5. Convert a file
 
@@ -135,6 +149,7 @@ Release builds can later publish shell, PowerShell, and npm installers. That wir
 | `forma *.png --to webp` | Convert every path the shell expands. |
 | `forma photo.png` | Ask which reachable format to use. |
 | `forma` | Ask for the file, then the format. |
+| `forma install` | Install missing backends via brew, apt, or winget. |
 | `forma doctor` | Show each backend, its version, and how to install what is missing. |
 | `forma formats` | List the conversions this machine can actually run. |
 | `forma which mkv mp4` | Show the chosen tool, its rank, and the command. |

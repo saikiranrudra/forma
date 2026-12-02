@@ -7,7 +7,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
     name = "forma",
     version,
     about = "Convert a file by naming the result",
-    long_about = "forma turns one file into another and picks FFmpeg, ImageMagick, Pandoc, or LibreOffice.\n\n  forma input.mkv output.mp4\n  forma notes.md --to docx\n  forma photo.png",
+    long_about = "forma turns one file into another and picks FFmpeg, ImageMagick, Pandoc, or LibreOffice.\n\n  forma input.mkv output.mp4\n  forma notes.md --to docx\n  forma photo.png\n\nAfter cargo install, run forma install to pull in converters via your package manager.",
     subcommand_precedence_over_arg = true
 )]
 pub struct Cli {
@@ -95,4 +95,22 @@ pub enum Command {
         /// Target extension, such as mp4
         to: String,
     },
+    /// Install missing converter backends via brew, apt, or winget
+    Install(InstallArgs),
+}
+
+#[derive(Debug, Args)]
+pub struct InstallArgs {
+    /// Install every backend, not only missing ones
+    #[arg(long)]
+    pub all: bool,
+    /// Print install commands without running them
+    #[arg(long)]
+    pub dry_run: bool,
+    /// Run without a confirmation prompt
+    #[arg(short, long)]
+    pub yes: bool,
+    /// Also install a Pandoc PDF engine (e.g. typst) when none is on PATH
+    #[arg(long)]
+    pub with_pdf: bool,
 }
